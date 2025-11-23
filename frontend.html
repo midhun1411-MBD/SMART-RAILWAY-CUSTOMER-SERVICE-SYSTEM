@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Smart Railway System</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+  <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+  <style>
+    body {
+      margin: 0; padding: 0;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(135deg,#a18cd1,#fbc2eb);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .app-title {
+      font-size: 2rem; color: #fff; font-weight: bold; letter-spacing: 2px; padding: 32px 0 16px 60px;
+      text-shadow: 1px 2px 8px #713bb9; display: flex; align-items: center; position: relative;
+    }
+    .lottie-mascot { position: absolute; top: 16px; left: 10px; }
+    .center-card {
+      background: rgba(255,255,255,0.15); border-radius: 24px; box-shadow: 0 8px 38px rgba(60,0,100,0.10);
+      max-width: 500px; margin: 48px auto; padding: 30px 35px; display: flex; flex-direction: column; gap: 20px;
+      backdrop-filter: blur(12px); animation: fadeInUp 1s;
+    }
+    @keyframes fadeInUp {
+      0% { opacity: 0; transform: translateY(58px);}
+      100% {opacity: 1; transform: translateY(0);}
+    }
+    .card-title {
+      font-weight: bold; font-size: 1.7rem; margin-bottom: 12px; display: flex; align-items: center; gap: 18px; color: #fff;
+    }
+    .card-tabs { display: flex; gap: 12px; margin-bottom: 27px;}
+    .card-tabs button {
+      background: transparent; border: 2px solid #fff; color: #fff; font-weight: bold; font-size: 1.11rem;
+      padding: 12px 35px; border-radius: 10px; cursor: pointer; transition: background .26s;
+    }
+    .card-tabs .active { background: linear-gradient(90deg, #8f94fb, #4e54c8); border: none;}
+    .demo-info { color: #fff; font-size: 0.95rem; margin-top: 8px; opacity: 0.80;}
+    .input-field {
+      background: rgba(255,255,255,0.30); border-radius: 7px; padding: 14px 12px; border: none;
+      width: 100%; font-size: 1rem; margin-bottom: 16px; color: #252525;
+    }
+    .input-label {
+      color: #fff; font-weight: 600; margin-bottom: 6.5px; font-size: 1.05rem; display: flex; align-items: center; gap: 8px;
+    }
+    select.input-field { color: #252525; font-size: 1rem;}
+    .action-btn {
+      width: 100%; padding: 16px 0; border-radius: 13px; border: none;
+      background: linear-gradient(90deg,#8f94fb,#4e54c8); color: #fff; font-size: 1.18rem;
+      font-weight: bold; cursor: pointer; margin-top: 10px;
+      box-shadow: 0 2px 16px rgba(76,34,175,0.13); transition: transform .2s;
+    }
+    .action-btn:hover { transform: scale(1.04);}
+    .msg {font-size: 0.97rem; margin-top: 8px;}
+    .msg-success { color: #27c884;}
+    .msg-error { color: #e6556e;}
+    .dashboard-card {
+      background: rgba(255,255,255,0.13); border-radius: 24px; box-shadow: 0 4px 32px #876ce13c;
+      max-width: 650px; margin: 40px auto 0; padding: 32px 34px; color: #232324; animation: fadeInUp 1s;
+    }
+    .dashboard-title {
+      font-size: 1.5rem; font-weight: bold; color: #4e54c8; margin-bottom: 20px;
+    }
+    .dashboard-btn, .dashboard-logout-btn {
+      padding: 12px 30px; margin: 6px; border-radius: 8px;
+      border: none; font-weight: 600; font-size: 1.10rem; cursor: pointer;
+      background: linear-gradient(90deg,#aaffa9,#11ffbd); color: #322;
+      transition: background .23s;
+    }
+    .dashboard-logout-btn {
+      background: #e6556e; color: #fff; display: flex; align-items: center; gap: 8px;
+      padding: 12px 30px; margin: 6px; border-radius: 8px; border: none;
+      font-weight: 600; font-size: 1.12rem; cursor: pointer; transition: background .23s, transform .16s;
+    }
+    .dashboard-logout-btn:hover { background: #ba3c54; transform: scale(1.06);}
+    .issue-list { margin-top: 28px;}
+    .issue-row {
+      padding: 18px 20px; border-radius: 13px; background: #fff2; margin-bottom: 14px; box-shadow: 0 2px 10px #4e54c82c; display: flex; justify-content: space-between; align-items: center;
+      animation: fadeInUp .7s;
+    }
+    .status-chip {
+      border-radius: 18px;
+      padding: 7px 20px 7px 13px;
+      font-size: 1.08rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 2px 12px #4e54c82c;
+      color: #fff;
+      margin-right: 10px;
+      margin-top: 4px;
+    }
+    .status-chip.open {
+      background: linear-gradient(90deg, #fa6969, #eb2d8f);
+      animation: pulse 1.5s infinite;
+    }
+    .status-chip.closed {
+      background: linear-gradient(90deg, #27c884, #aaffa9);
+      animation: fadein-tick 1.7s;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 8px 1px #fa6969; }
+      50% { box-shadow: 0 0 16px 7px #eb2d8f; }
+      100% { box-shadow: 0 0 8px 1px #fa6969; }
+    }
+    @keyframes fadein-tick {
+      0% { opacity: 0.5; transform: scale(0.94);}
+      70% { opacity: 1; transform: scale(1.04);}
+      100% { opacity: 1; transform: scale(1);}
+    }
+    .mark-closed-btn {
+      background: linear-gradient(90deg, #8f94fb, #4e54c8);
+      color: #fff;
+      border-radius: 13px;
+      border: none;
+      font-size: 1rem;
+      font-weight: bold;
+      padding: 9px 22px;
+      margin-left: 12px;
+      cursor: pointer;
+      box-shadow: 0 2px 16px rgba(76,34,175,0.13);
+      transition: transform .22s;
+    }
+    .mark-closed-btn:hover {
+      transform: scale(1.08);
+    }
+    .dashboard-summary { display: flex; gap: 32px; margin-bottom: 30px;}
+    .summary-box {
+      flex: 1; background: #fff4; border-radius: 13px; display: flex; flex-direction: column; align-items: center; padding: 22px 0;
+      font-size: 1.22rem; color: #3c0b5c; font-weight: bold;
+      box-shadow: 0 0 10px #6a4fc036; border: 1.5px solid #8f94fb;
+    }
+    .float-animate { animation: float 2.3s ease-in-out infinite; }
+    @keyframes float { 0%{transform:translateY(0);} 50%{transform:translateY(-22px);}100%{transform:translateY(0);} }
+  </style>
+</head>
+<body>
+  <div class="app-title">
+    <span>🚅</span> Smart Railway System
+    <span class="lottie-mascot float-animate">
+      <lottie-player src="https://assets10.lottiefiles.com/packages/lf20_zsvl52jg.json"
+        background="transparent"
+        speed="1" style="width: 70px; height:70px;" loop autoplay></lottie-player>
+    </span>
+  </div>
+  <div class="center-card" id="auth-card">
+    <div class="card-title"><span>🔒</span> Welcome!</div>
+    <div class="card-tabs">
+      <button id="login-tab" class="active" onclick="showLogin()">📖 Login</button>
+      <button id="register-tab" onclick="showRegister()">✨ Register</button>
+    </div>
+    <div id="login-section">
+      <div class="input-label"><span>👤</span> Username</div>
+      <input type="text" id="login-username" class="input-field" placeholder="Enter your username" />
+      <div class="input-label"><span>🔑</span> Password</div>
+      <input type="password" id="login-password" class="input-field" placeholder="Enter your password" />
+      <button class="action-btn" onclick="doLogin()">🚀 Login Now</button>
+      <div class="demo-info">Demo: alice/1234 (customer) or bob/5678 (staff)</div>
+      <div class="msg" id="login-msg"></div>
+    </div>
+    <div id="register-section" style="display:none;">
+      <div class="input-label"><span>👤</span> Username</div>
+      <input type="text" id="reg-username" class="input-field" placeholder="Choose a username" />
+      <div class="input-label"><span>🔑</span> Password</div>
+      <input type="password" id="reg-password" class="input-field" placeholder="Choose a password (min 4 chars)" />
+      <div class="input-label"><span>🛡️</span> Role</div>
+      <select id="reg-role" class="input-field">
+        <option value="customer">Customer</option>
+        <option value="staff">Staff</option>
+      </select>
+      <button class="action-btn" onclick="doRegister()">✨ Create Account</button>
+      <div class="msg" id="register-msg"></div>
+    </div>
+  </div>
+  <div class="dashboard-card" id="customer-dashboard" style="display:none;">
+    <div class="dashboard-title">👤 Customer Dashboard</div>
+    <button class="dashboard-logout-btn" onclick="logout()">
+      <span>➜]</span>
+      Logout
+    </button>
+    <div style="margin-top:24px;">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:8px;">
+        <lottie-player src="https://assets2.lottiefiles.com/packages/lf20_xlkgtzqn.json"
+          background="transparent"
+          speed="1"
+          style="width:50px;height:50px"
+          loop autoplay>
+        </lottie-player>
+        <span style="font-weight:600;font-size:1.08rem;color:#713bb9;">Submit New Issue</span>
+      </div>
+      <textarea id="issue-desc" class="input-field" rows="2" placeholder="Describe your issue"></textarea>
+      <button class="action-btn" onclick="submitIssue()">➤ Submit Issue</button>
+      <div class="msg" id="issue-msg"></div>
+    </div>
+    <div style="margin-top:32px; font-size:1.15rem;font-weight:600;">📋 Your Issues</div>
+    <div class="issue-list" id="customer-issues-list"></div>
+  </div>
+  <div class="dashboard-card" id="staff-dashboard" style="display:none;">
+    <div class="dashboard-title">🧑‍💼 Staff Dashboard</div>
+    <button class="dashboard-logout-btn" onclick="logout()">
+      <span>➜]</span>
+      Logout
+    </button>
+    <button class="dashboard-btn" onclick="refreshStaff()">🔁 Refresh</button>
+    <div style="display:flex;align-items:center;gap:18px; margin-bottom:12px; margin-top:18px;">
+      <lottie-player src="https://assets10.lottiefiles.com/packages/lf20_zsvl52jg.json"
+        background="transparent"
+        speed="1"
+        style="width:60px;height:60px"
+        loop autoplay>
+      </lottie-player>
+      <span style="font-size:1.25rem;color:#613ca6;font-weight:bold;">Issue Summary</span>
+    </div>
+    <!-- STAFF PAGE: Updated Summary Emojis -->
+    <div class="dashboard-summary">
+      <div class="summary-box" id="total-issues">
+        <span style="font-size:2.1rem;vertical-align:middle;">📊</span>
+        <div style="margin-top:5px;"><span style="font-size:1.35rem;font-weight:bold;">0</span></div>
+        <div style="margin-top:3px;font-weight:bold;">TOTAL ISSUES</div>
+      </div>
+      <div class="summary-box" id="open-issues">
+        <span style="font-size:2.1rem;vertical-align:middle;">🔓</span>
+        <div style="margin-top:5px;"><span style="font-size:1.35rem;font-weight:bold;">0</span></div>
+        <div style="margin-top:3px;font-weight:bold;">OPEN ISSUES</div>
+      </div>
+      <div class="summary-box" id="closed-issues">
+        <span style="font-size:2.1rem;vertical-align:middle;">🎉</span>
+        <div style="margin-top:5px;"><span style="font-size:1.35rem;font-weight:bold;">0</span></div>
+        <div style="margin-top:3px;font-weight:bold;">CLOSED ISSUES</div>
+      </div>
+    </div>
+    <div style="margin-bottom:18px;font-size:1.09rem;font-weight:600;">📋 All Issues</div>
+    <div class="issue-list" id="staff-issues-list"></div>
+  </div>
+  <script>
+    let users = [
+      { userId: 'U1', username: 'alice', password: '1234', role: 'customer' },
+      { userId: 'U2', username: 'bob', password: '5678', role: 'staff' }
+    ];
+    let issues = [
+      { issueId: 'I1', userId: 'U1', username: 'alice', description: 'late train', status: 'Open', statusHistory: ['Open: Issue created'] },
+      { issueId: 'I2', userId: 'U1', username: 'alice', description: 'ac not working', status: 'Open', statusHistory: ['Open: Issue created'] }
+    ];
+    let issueIdCounter = 3;
+    let userIdCounter = 3;
+    let currentUser = null;
+    function showLogin() {
+      document.getElementById('login-tab').classList.add('active');
+      document.getElementById('register-tab').classList.remove('active');
+      document.getElementById('login-section').style.display = '';
+      document.getElementById('register-section').style.display = 'none';
+    }
+    function showRegister() {
+      document.getElementById('login-tab').classList.remove('active');
+      document.getElementById('register-tab').classList.add('active');
+      document.getElementById('login-section').style.display = 'none';
+      document.getElementById('register-section').style.display = '';
+    }
+    function doLogin() {
+      let uname = document.getElementById('login-username').value.trim();
+      let upass = document.getElementById('login-password').value.trim();
+      let msg = document.getElementById('login-msg');
+      let user = users.find(u => u.username === uname && u.password === upass);
+      if (user) {
+        currentUser = user;
+        document.getElementById('auth-card').style.display = 'none';
+        if (user.role === 'customer') showCustomerDashboard();
+        else showStaffDashboard();
+        msg.textContent = '';
+      } else {
+        msg.textContent = 'Invalid username or password.'; msg.className = 'msg msg-error';
+      }
+    }
+    function doRegister() {
+      let uname = document.getElementById('reg-username').value.trim();
+      let upass = document.getElementById('reg-password').value.trim();
+      let urole = document.getElementById('reg-role').value;
+      let msg = document.getElementById('register-msg');
+      if (uname.length < 1 || upass.length < 4) {
+        msg.textContent = 'Choose a valid username and password (min 4 chars).'; msg.className = 'msg msg-error'; return;
+      }
+      if (users.find(u => u.username === uname)) {
+        msg.textContent = 'Username already exists.'; msg.className = 'msg msg-error'; return;
+      }
+      let user = { userId: 'U'+userIdCounter++, username: uname, password: upass, role: urole };
+      users.push(user);
+      msg.textContent = 'Registered successfully! You can log in now.'; msg.className = 'msg msg-success';
+      document.getElementById('reg-username').value = '';
+      document.getElementById('reg-password').value = '';
+    }
+    function logout() {
+      currentUser = null;
+      document.getElementById('auth-card').style.display = '';
+      document.getElementById('customer-dashboard').style.display = 'none';
+      document.getElementById('staff-dashboard').style.display = 'none';
+      showLogin();
+    }
+    function showCustomerDashboard() {
+      document.getElementById('customer-dashboard').style.display = '';
+      document.getElementById('staff-dashboard').style.display = 'none';
+      reloadCustomerIssues();
+      document.getElementById('issue-desc').value = '';
+      document.getElementById('issue-msg').textContent = '';
+    }
+    function submitIssue() {
+      let descBox = document.getElementById('issue-desc');
+      let msg = document.getElementById('issue-msg');
+      let desc = descBox.value.trim();
+      if (desc.length < 2) {
+        msg.textContent = 'Please describe your issue.'; msg.className = 'msg msg-error'; return;
+      }
+      let username = currentUser.username;
+      let uid = currentUser.userId;
+      let issue = {
+        issueId: 'I'+issueIdCounter++,
+        userId: uid, username, description: desc,
+        status: 'Open',
+        statusHistory: ['Open: Issue created']
+      };
+      issues.push(issue);
+      descBox.value = '';
+      msg.textContent = 'Issue submitted!'; msg.className = 'msg msg-success';
+      reloadCustomerIssues();
+      reloadStaffDashboard();
+    }
+    function reloadCustomerIssues() {
+      let div = document.getElementById('customer-issues-list');
+      let myIssues = issues.filter(i => i.userId === currentUser.userId);
+      div.innerHTML = '';
+      if (!myIssues.length) { div.innerHTML = "<div>No issues reported yet.</div>"; return; }
+      myIssues.forEach(issue => {
+        div.innerHTML += `<div class="issue-row">
+          <div>
+            <div><b>Issue #${issue.issueId.substring(1)}</b></div>
+            <div>${issue.description}</div>
+          </div>
+          <span class="status-chip ${issue.status === 'Open' ? 'open' : 'closed'}">
+            ${issue.status === 'Open' ? 
+              `🚨 OPEN ⚠️` : 
+              `✅ CLOSED`
+            }
+          </span>
+        </div>`;
+      });
+    }
+    function showStaffDashboard() {
+      document.getElementById('customer-dashboard').style.display = 'none';
+      document.getElementById('staff-dashboard').style.display = '';
+      reloadStaffDashboard();
+    }
+    function refreshStaff() { reloadStaffDashboard(); }
+    function reloadStaffDashboard() {
+      let total = issues.length;
+      let open = issues.filter(i => i.status === "Open").length;
+      let closed = issues.filter(i => i.status === "Closed").length;
+      document.querySelector('#total-issues > div span').textContent = total;
+      document.querySelector('#open-issues > div span').textContent = open;
+      document.querySelector('#closed-issues > div span').textContent = closed;
+
+      let div = document.getElementById('staff-issues-list');
+      div.innerHTML = '';
+      if (!issues.length) { div.innerHTML = "<div>No issues yet.</div>"; return; }
+      issues.forEach(issue => {
+        div.innerHTML += `<div class="issue-row">
+          <div>
+            <div><b>Issue #${issue.issueId.substring(1)}</b> <span style="font-size:0.93rem;color:#444;">From: ${issue.username}</span></div>
+            <div>${issue.description}</div>
+          </div>
+          <span class="status-chip ${issue.status === 'Open' ? 'open' : 'closed'}">
+            ${issue.status === 'Open' ?
+              `🚨 OPEN ⚠️` :
+              `✅ CLOSED`
+            }
+          </span>
+          ${issue.status === 'Open' ?
+            `<button class="mark-closed-btn" style="width:auto;font-size:0.96rem;padding:5px 16px;margin-left:13px;" onclick="markClosed('${issue.issueId}')">Mark Closed</button>` : ''}
+        </div>`;
+      });
+    }
+    function markClosed(issueId) {
+      let issue = issues.find(i => i.issueId === issueId);
+      if (issue && issue.status === 'Open') {
+        issue.status = 'Closed';
+        issue.statusHistory.push('Closed: Marked by staff');
+        reloadStaffDashboard();
+        if (currentUser && currentUser.role === 'customer') {
+          reloadCustomerIssues();
+        }
+      }
+    }
+    document.addEventListener('DOMContentLoaded', function(){
+      anime({
+        targets: '.app-title span',
+        rotate: [0, 360],
+        scale: [1, 1.18, 1],
+        duration: 2200,
+        easing: 'easeInOutCubic',
+        direction: 'alternate',
+        loop: true
+      });
+    });
+  </script>
+</body>
+</html>

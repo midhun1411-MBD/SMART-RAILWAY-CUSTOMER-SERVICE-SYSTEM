@@ -1,0 +1,10 @@
+// Replace demo-data login with backend login
+fetch('/api/users/login', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ username: uname, password: upass })
+})
+.then(res => res.json())
+.then(data => {
+  // handle API response and dashboard switch
+});
